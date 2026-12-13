@@ -1,0 +1,9 @@
+
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="aurelia_primary">#8E72C7</color>
+    <color name="aurelia_secondary">#D8C5F2</color>
+    <color name="aurelia_background">#12101A</color>
+    <color name="aurelia_surface">#211D2B</color>
+    <color name="aurelia_text">#FFFFFF</color>
+</resources>
