@@ -1,7 +1,6 @@
 
 package com.catar.aurelia
 
-import androidx.compose.animation.core.*
 import androidx.compose.runtime.*
 import kotlinx.coroutines.delay
 
@@ -36,11 +35,11 @@ class AureliaCharacterState {
     var isBlinking by mutableStateOf(false)
         private set
 
-    fun setEmotion(value: AureliaEmotion) {
+    fun changeEmotion(value: AureliaEmotion) {
         emotion = value
     }
 
-    fun setAction(value: AureliaAction) {
+    fun changeAction(value: AureliaAction) {
         action = value
     }
 
