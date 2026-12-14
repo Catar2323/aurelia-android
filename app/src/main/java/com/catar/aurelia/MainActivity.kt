@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -13,8 +14,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -59,7 +63,7 @@ fun AureliaHome() {
             Text(
                 text = "A U R E L I A",
                 color = Gold,
-                fontSize = 25.sp,
+                fontSize = 27.sp,
                 fontWeight = FontWeight.Light
             )
 
@@ -70,93 +74,102 @@ fun AureliaHome() {
                 letterSpacing = 2.sp
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(22.dp))
 
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(390.dp)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                Color(0xFF35313A),
-                                Color(0xFF17151D),
-                                Color(0xFF101016)
-                            )
-                        ),
-                        RoundedCornerShape(24.dp)
-                    ),
-                contentAlignment = Alignment.Center
+                    .height(430.dp)
+                    .clip(RoundedCornerShape(24.dp))
             ) {
+
+                Image(
+                    painter = painterResource(
+                        id = R.drawable.aurelia_portrait
+                    ),
+                    contentDescription = "AURELIA Portrait",
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(150.dp)
+                        .align(Alignment.BottomCenter)
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    Color.Black.copy(alpha = 0.85f)
+                                )
+                            )
+                        )
+                )
+
                 Column(
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(20.dp)
                 ) {
                     Text(
-                        text = "AURELIA",
-                        color = Gold,
-                        fontSize = 30.sp,
-                        fontWeight = FontWeight.Light
+                        text = "Halo, aku AURELIA ❤️",
+                        color = Color.White,
+                        fontSize = 23.sp,
+                        fontWeight = FontWeight.Bold
                     )
 
-                    Spacer(modifier = Modifier.height(12.dp))
-
                     Text(
-                        text = "REALISTIC HUMAN COMPANION",
+                        text = "Senang bertemu denganmu.",
                         color = SoftWhite,
-                        fontSize = 11.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(
-                        text = "Your AI companion\nis ready to meet you.",
-                        color = Color.LightGray,
-                        fontSize = 13.sp
+                        fontSize = 14.sp
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.height(22.dp))
-
-            Text(
-                text = "Halo, aku AURELIA ❤️",
-                color = SoftWhite,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Medium
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "Aku siap menemani percakapanmu.",
-                color = Color.LightGray,
-                fontSize = 14.sp
-            )
 
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
                 text = "EXPLORE AURELIA",
                 color = Gold,
-                fontSize = 12.sp,
+                fontSize = 13.sp,
                 letterSpacing = 2.sp
             )
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            FeatureCard("💬", "AI Conversation", "Percakapan dengan AURELIA")
-            FeatureCard("🧠", "Local Memory", "Memori identitas dan proyek")
-            FeatureCard("👗", "Custom Outfit", "Kustomisasi pakaian")
-            FeatureCard("🎙", "Voice Assistant", "Fitur suara dan percakapan")
+            FeatureCard(
+                "💬", "AI Conversation",
+                "Percakapan bersama AURELIA"
+            )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            FeatureCard(
+                "🧠", "Local Memory",
+                "Memori identitas dan proyek"
+            )
+
+            FeatureCard(
+                "👗", "Custom Outfit",
+                "Kustomisasi pakaian"
+            )
+
+            FeatureCard(
+                "🎙", "Voice Assistant",
+                "Percakapan menggunakan suara"
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
 
             Text(
                 text = "AURELIA • VERSION 1.0",
-                color = Color.Gray,
-                fontSize = 10.sp,
-                modifier = Modifier.align(Alignment.CenterHorizontally)
+                color = Gold,
+                fontSize = 11.sp,
+                modifier = Modifier.align(
+                    Alignment.CenterHorizontally
+                )
             )
+
+            Spacer(modifier = Modifier.height(20.dp))
         }
     }
 }
@@ -170,33 +183,30 @@ fun FeatureCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 10.dp),
+            .padding(bottom = 12.dp),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = Color(0xFF191923)
         )
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(18.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = icon,
-                fontSize = 25.sp
-            )
+            Text(icon, fontSize = 26.sp)
 
             Spacer(modifier = Modifier.width(16.dp))
 
             Column {
                 Text(
-                    text = title,
+                    title,
                     color = Gold,
-                    fontSize = 15.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold
                 )
 
                 Text(
-                    text = description,
+                    description,
                     color = Color.LightGray,
                     fontSize = 12.sp
                 )
