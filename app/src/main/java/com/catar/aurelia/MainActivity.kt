@@ -4,6 +4,7 @@ package com.catar.aurelia
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.Composable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -71,8 +72,6 @@ fun AureliaHome() {
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Area foto realistis AURELIA
-
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -102,19 +101,17 @@ fun AureliaHome() {
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
-                        text = "REALISTIC HUMAN PORTRAIT",
+                        text = "REALISTIC HUMAN COMPANION",
                         color = SoftWhite,
-                        fontSize = 11.sp,
-                        letterSpacing = 2.sp
+                        fontSize = 11.sp
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
 
                     Text(
-                        text = "Foto realistis AURELIA\nakan dipasang di sini",
+                        text = "Your AI companion\nis ready to meet you.",
                         color = Color.LightGray,
-                        fontSize = 13.sp,
-                        lineHeight = 21.sp
+                        fontSize = 13.sp
                     )
                 }
             }
@@ -149,7 +146,7 @@ fun AureliaHome() {
 
             FeatureCard("💬", "AI Conversation", "Percakapan dengan AURELIA")
             FeatureCard("🧠", "Local Memory", "Memori identitas dan proyek")
-            FeatureCard("👗", "Custom Outfit", "Kustomisasi pakaian AURELIA")
+            FeatureCard("👗", "Custom Outfit", "Kustomisasi pakaian")
             FeatureCard("🎙", "Voice Assistant", "Fitur suara dan percakapan")
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -160,8 +157,6 @@ fun AureliaHome() {
                 fontSize = 10.sp,
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             )
-
-            Spacer(modifier = Modifier.height(20.dp))
         }
     }
 }
