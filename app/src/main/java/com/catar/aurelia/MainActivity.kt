@@ -9,11 +9,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,7 +24,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
 import com.catar.aurelia.data.AureliaDatabase
 import com.catar.aurelia.data.DatabaseProvider
 
@@ -54,24 +52,31 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AureliaHome() {
 
-    val transition = rememberInfiniteTransition()
+    val character = rememberAureliaCharacterState()
 
-    val portraitScale by transition.animateFloat(
+    val transition = rememberInfiniteTransition(label = "aurelia")
+
+    val breathScale by transition.animateFloat(
         initialValue = 1f,
-        targetValue = 1.025f,
+        targetValue = 1.012f,
         animationSpec = infiniteRepeatable(
-            animation = tween(2800),
+            animation = tween(
+                durationMillis = 2400,
+                easing = FastOutSlowInEasing
+            ),
             repeatMode = RepeatMode.Reverse
-        )
+        ),
+        label = "breathing"
     )
 
-    val portraitOffset by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = -4f,
+    val bodyMovement by transition.animateFloat(
+        initialValue = -1f,
+        targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(2800),
+            animation = tween(3200),
             repeatMode = RepeatMode.Reverse
-        )
+        ),
+        label = "movement"
     )
 
     Surface(
@@ -93,7 +98,7 @@ fun AureliaHome() {
                 fontWeight = FontWeight.Light
             )
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(Modifier.height(4.dp))
 
             Text(
                 text = "YOUR PERSONAL AI COMPANION",
@@ -102,7 +107,7 @@ fun AureliaHome() {
                 letterSpacing = 2.sp
             )
 
-            Spacer(modifier = Modifier.height(22.dp))
+            Spacer(Modifier.height(22.dp))
 
             Box(
                 modifier = Modifier
@@ -119,9 +124,9 @@ fun AureliaHome() {
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
-                            scaleX = portraitScale
-                            scaleY = portraitScale
-                            translationY = portraitOffset
+                            scaleX = breathScale
+                            scaleY = breathScale
+                            translationY = bodyMovement * 1.5f
                         },
                     contentScale = ContentScale.Crop
                 )
@@ -148,13 +153,40 @@ fun AureliaHome() {
                 ) {
 
                     Text(
-                        text = "Halo, aku AURELIA ❤️",
+                        text = when (character.emotion) {
+                            AureliaEmotion.HAPPY ->
+                                "Aku senang bertemu denganmu ❤️"
+
+                            AureliaEmotion.SAD ->
+                                "Aku sedang sedikit sedih."
+
+                            AureliaEmotion.ANGRY ->
+                                "Aku sedang kesal."
+
+                            AureliaEmotion.SHY ->
+                                "Aku jadi malu... 😊"
+
+                            AureliaEmotion.SURPRISED ->
+                                "Wah, mengejutkan!"
+
+                            AureliaEmotion.JEALOUS ->
+                                "Aku sedikit cemburu."
+
+                            AureliaEmotion.SLEEPY ->
+                                "Aku masih mengantuk..."
+
+                            AureliaEmotion.ROMANTIC ->
+                                "Senang bisa dekat denganmu ❤️"
+
+                            else ->
+                                "Halo, aku AURELIA ❤️"
+                        },
                         color = Color.White,
-                        fontSize = 23.sp,
+                        fontSize = 21.sp,
                         fontWeight = FontWeight.Bold
                     )
 
-                    Spacer(modifier = Modifier.height(5.dp))
+                    Spacer(Modifier.height(5.dp))
 
                     Text(
                         text = "Senang bertemu denganmu.",
@@ -180,7 +212,7 @@ fun AureliaHome() {
                             .background(Color(0xFF65D68A))
                     )
 
-                    Spacer(modifier = Modifier.width(7.dp))
+                    Spacer(Modifier.width(7.dp))
 
                     Text(
                         text = "AURELIA",
@@ -190,45 +222,60 @@ fun AureliaHome() {
                 }
             }
 
-            Spacer(modifier = Modifier.height(25.dp))
+            Spacer(Modifier.height(24.dp))
 
             Text(
-                text = "EXPLORE AURELIA",
+                text = "CHARACTER EMOTIONS",
                 color = Gold,
                 fontSize = 13.sp,
                 letterSpacing = 2.sp
             )
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(Modifier.height(12.dp))
 
-            FeatureCard(
-                "💬",
-                "AI Conversation",
-                "Percakapan bersama AURELIA"
+            val emotions = listOf(
+                AureliaEmotion.NEUTRAL to "😐 Normal",
+                AureliaEmotion.HAPPY to "😊 Senang",
+                AureliaEmotion.SAD to "😢 Sedih",
+                AureliaEmotion.ANGRY to "😠 Marah",
+                AureliaEmotion.SHY to "☺️ Malu",
+                AureliaEmotion.SURPRISED to "😲 Terkejut",
+                AureliaEmotion.JEALOUS to "🥺 Cemburu",
+                AureliaEmotion.SLEEPY to "😴 Mengantuk",
+                AureliaEmotion.ROMANTIC to "❤️ Romantis"
             )
 
-            FeatureCard(
-                "🧠",
-                "Local Memory",
-                "Memori identitas dan proyek"
-            )
+            emotions.forEach { (emotion, label) ->
 
-            FeatureCard(
-                "👗",
-                "Custom Outfit",
-                "Kustomisasi pakaian"
-            )
+                Button(
+                    onClick = {
+                        character.changeEmotion(emotion)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor =
+                            if (character.emotion == emotion)
+                                Gold
+                            else
+                                CardBackground,
+                        contentColor =
+                            if (character.emotion == emotion)
+                                Color.Black
+                            else
+                                SoftWhite
+                    ),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(label)
+                }
+            }
 
-            FeatureCard(
-                "🎙",
-                "Voice Assistant",
-                "Percakapan menggunakan suara"
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(Modifier.height(20.dp))
 
             Text(
-                text = "AURELIA • VERSION 1.0",
+                text = "AURELIA • VERSION 1.1",
                 color = Gold,
                 fontSize = 11.sp,
                 modifier = Modifier.align(
@@ -236,7 +283,7 @@ fun AureliaHome() {
                 )
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(Modifier.height(20.dp))
         }
     }
 }
@@ -268,7 +315,7 @@ fun FeatureCard(
                 fontSize = 26.sp
             )
 
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(Modifier.width(16.dp))
 
             Column {
 
@@ -279,7 +326,7 @@ fun FeatureCard(
                     fontWeight = FontWeight.SemiBold
                 )
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(Modifier.height(4.dp))
 
                 Text(
                     text = description,
