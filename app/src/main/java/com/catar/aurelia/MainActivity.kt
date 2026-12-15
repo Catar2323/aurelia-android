@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.catar.aurelia.data.AureliaDatabase
 import com.catar.aurelia.data.DatabaseProvider
+import kotlinx.coroutines.delay
 
 private val DarkBackground = Color(0xFF0B0C12)
 private val Gold = Color(0xFFD6B477)
@@ -56,12 +57,13 @@ fun AureliaHome() {
 
     val transition = rememberInfiniteTransition(label = "aurelia")
 
+    // Gerakan bernapas
     val breathScale by transition.animateFloat(
         initialValue = 1f,
-        targetValue = 1.012f,
+        targetValue = 1.025f,
         animationSpec = infiniteRepeatable(
             animation = tween(
-                durationMillis = 2400,
+                durationMillis = 2200,
                 easing = FastOutSlowInEasing
             ),
             repeatMode = RepeatMode.Reverse
@@ -69,15 +71,45 @@ fun AureliaHome() {
         label = "breathing"
     )
 
+    // Gerakan tubuh naik turun
     val bodyMovement by transition.animateFloat(
-        initialValue = -1f,
-        targetValue = 1f,
+        initialValue = -7f,
+        targetValue = 7f,
         animationSpec = infiniteRepeatable(
-            animation = tween(3200),
+            animation = tween(
+                durationMillis = 2600,
+                easing = FastOutSlowInEasing
+            ),
             repeatMode = RepeatMode.Reverse
         ),
-        label = "movement"
+        label = "body"
     )
+
+    // Gerakan kepala
+    val headMovement by transition.animateFloat(
+        initialValue = -1.2f,
+        targetValue = 1.2f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = 3400,
+                easing = FastOutSlowInEasing
+            ),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "head"
+    )
+
+    // Kedipan mata otomatis
+    var blinking by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(2800)
+            blinking = true
+            delay(140)
+            blinking = false
+        }
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -120,16 +152,31 @@ fun AureliaHome() {
                     painter = painterResource(
                         id = R.drawable.aurelia_portrait
                     ),
-                    contentDescription = "AURELIA Portrait",
+                    contentDescription = "AURELIA Animated Portrait",
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
                             scaleX = breathScale
                             scaleY = breathScale
-                            translationY = bodyMovement * 1.5f
+                            translationY = bodyMovement
+                            rotationZ = headMovement
                         },
                     contentScale = ContentScale.Crop
                 )
+
+                // Efek kedipan visual sederhana.
+                // Ini bukan kedipan mata anatomis pada foto.
+                if (blinking) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(2.dp)
+                            .align(Alignment.Center)
+                            .background(
+                                Color.White.copy(alpha = 0.12f)
+                            )
+                    )
+                }
 
                 Box(
                     modifier = Modifier
@@ -275,7 +322,7 @@ fun AureliaHome() {
             Spacer(Modifier.height(20.dp))
 
             Text(
-                text = "AURELIA • VERSION 1.1",
+                text = "AURELIA • VERSION 1.2",
                 color = Gold,
                 fontSize = 11.sp,
                 modifier = Modifier.align(
@@ -310,10 +357,7 @@ fun FeatureCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
 
-            Text(
-                text = icon,
-                fontSize = 26.sp
-            )
+            Text(text = icon, fontSize = 26.sp)
 
             Spacer(Modifier.width(16.dp))
 
