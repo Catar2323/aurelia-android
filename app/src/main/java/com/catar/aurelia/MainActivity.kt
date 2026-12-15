@@ -40,30 +40,91 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        database = DatabaseProvider.getDatabase(applicationContext)
+        database = DatabaseProvider.getDatabase(
+            applicationContext
+        )
 
         setContent {
             MaterialTheme {
-                AureliaHome()
+                AureliaApp(database)
             }
         }
     }
 }
 
 @Composable
-fun AureliaHome() {
+fun AureliaApp(database: AureliaDatabase) {
+
+    var showChat by remember {
+        mutableStateOf(false)
+    }
+
+    if (showChat) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(DarkBackground)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(
+                    onClick = {
+                        showChat = false
+                    }
+                ) {
+                    Text(
+                        "← Kembali",
+                        color = Gold
+                    )
+                }
+
+                Spacer(Modifier.weight(1f))
+
+                Text(
+                    "AURELIA CHAT",
+                    color = Gold,
+                    fontSize = 13.sp
+                )
+            }
+
+            Box(
+                modifier = Modifier.weight(1f)
+            ) {
+                AureliaMemoryChatScreen(
+                    database = database
+                )
+            }
+        }
+    } else {
+        AureliaHome(
+            onOpenChat = {
+                showChat = true
+            }
+        )
+    }
+}
+
+@Composable
+fun AureliaHome(
+    onOpenChat: () -> Unit = {}
+) {
 
     val character = rememberAureliaCharacterState()
 
-    val transition = rememberInfiniteTransition(label = "aurelia")
+    val transition = rememberInfiniteTransition(
+        label = "aurelia"
+    )
 
-    // Gerakan bernapas
     val breathScale by transition.animateFloat(
         initialValue = 1f,
         targetValue = 1.025f,
         animationSpec = infiniteRepeatable(
             animation = tween(
-                durationMillis = 2200,
+                2200,
                 easing = FastOutSlowInEasing
             ),
             repeatMode = RepeatMode.Reverse
@@ -71,13 +132,12 @@ fun AureliaHome() {
         label = "breathing"
     )
 
-    // Gerakan tubuh naik turun
     val bodyMovement by transition.animateFloat(
         initialValue = -7f,
         targetValue = 7f,
         animationSpec = infiniteRepeatable(
             animation = tween(
-                durationMillis = 2600,
+                2600,
                 easing = FastOutSlowInEasing
             ),
             repeatMode = RepeatMode.Reverse
@@ -85,31 +145,18 @@ fun AureliaHome() {
         label = "body"
     )
 
-    // Gerakan kepala
     val headMovement by transition.animateFloat(
         initialValue = -1.2f,
         targetValue = 1.2f,
         animationSpec = infiniteRepeatable(
             animation = tween(
-                durationMillis = 3400,
+                3400,
                 easing = FastOutSlowInEasing
             ),
             repeatMode = RepeatMode.Reverse
         ),
         label = "head"
     )
-
-    // Kedipan mata otomatis
-    var blinking by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(2800)
-            blinking = true
-            delay(140)
-            blinking = false
-        }
-    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -124,7 +171,7 @@ fun AureliaHome() {
         ) {
 
             Text(
-                text = "A U R E L I A",
+                "A U R E L I A",
                 color = Gold,
                 fontSize = 27.sp,
                 fontWeight = FontWeight.Light
@@ -133,7 +180,7 @@ fun AureliaHome() {
             Spacer(Modifier.height(4.dp))
 
             Text(
-                text = "YOUR PERSONAL AI COMPANION",
+                "YOUR PERSONAL AI COMPANION",
                 color = Color.LightGray,
                 fontSize = 10.sp,
                 letterSpacing = 2.sp
@@ -152,7 +199,7 @@ fun AureliaHome() {
                     painter = painterResource(
                         id = R.drawable.aurelia_portrait
                     ),
-                    contentDescription = "AURELIA Animated Portrait",
+                    contentDescription = "AURELIA Portrait",
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
@@ -163,20 +210,6 @@ fun AureliaHome() {
                         },
                     contentScale = ContentScale.Crop
                 )
-
-                // Efek kedipan visual sederhana.
-                // Ini bukan kedipan mata anatomis pada foto.
-                if (blinking) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(2.dp)
-                            .align(Alignment.Center)
-                            .background(
-                                Color.White.copy(alpha = 0.12f)
-                            )
-                    )
-                }
 
                 Box(
                     modifier = Modifier
@@ -236,7 +269,7 @@ fun AureliaHome() {
                     Spacer(Modifier.height(5.dp))
 
                     Text(
-                        text = "Senang bertemu denganmu.",
+                        "Senang bertemu denganmu.",
                         color = SoftWhite,
                         fontSize = 14.sp
                     )
@@ -248,7 +281,10 @@ fun AureliaHome() {
                         .padding(14.dp)
                         .clip(RoundedCornerShape(20.dp))
                         .background(Color.Black.copy(alpha = 0.55f))
-                        .padding(horizontal = 12.dp, vertical = 7.dp),
+                        .padding(
+                            horizontal = 12.dp,
+                            vertical = 7.dp
+                        ),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
 
@@ -262,17 +298,36 @@ fun AureliaHome() {
                     Spacer(Modifier.width(7.dp))
 
                     Text(
-                        text = "AURELIA",
+                        "AURELIA",
                         color = Color.White,
                         fontSize = 11.sp
                     )
                 }
             }
 
+            Spacer(Modifier.height(20.dp))
+
+            Button(
+                onClick = onOpenChat,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Gold,
+                    contentColor = Color.Black
+                ),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Text(
+                    "❤️ Buka Ruang Percakapan",
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
             Spacer(Modifier.height(24.dp))
 
             Text(
-                text = "CHARACTER EMOTIONS",
+                "CHARACTER EMOTIONS",
                 color = Gold,
                 fontSize = 13.sp,
                 letterSpacing = 2.sp
@@ -322,7 +377,7 @@ fun AureliaHome() {
             Spacer(Modifier.height(20.dp))
 
             Text(
-                text = "AURELIA • VERSION 1.2",
+                "AURELIA 2.0",
                 color = Gold,
                 fontSize = 11.sp,
                 modifier = Modifier.align(
@@ -331,53 +386,6 @@ fun AureliaHome() {
             )
 
             Spacer(Modifier.height(20.dp))
-        }
-    }
-}
-
-@Composable
-fun FeatureCard(
-    icon: String,
-    title: String,
-    description: String
-) {
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 12.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = CardBackground
-        )
-    ) {
-
-        Row(
-            modifier = Modifier.padding(18.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-
-            Text(text = icon, fontSize = 26.sp)
-
-            Spacer(Modifier.width(16.dp))
-
-            Column {
-
-                Text(
-                    text = title,
-                    color = Gold,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-
-                Spacer(Modifier.height(4.dp))
-
-                Text(
-                    text = description,
-                    color = Color.LightGray,
-                    fontSize = 12.sp
-                )
-            }
         }
     }
 }
